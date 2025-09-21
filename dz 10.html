@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>HtmlElement</title>
+</head>
+<body>
+<script>
+  function HtmlElement(tag, isSelfClosing = false, text = "") {
+    this.tag = tag;
+    this.isSelfClosing = isSelfClosing;
+    this.text = text;
+    this.attrs = [];
+    this.styles = [];
+    this.children = [];
+  }
+  HtmlElement.prototype.setAttr = function(name, value=""){ 
+    const i=this.attrs.findIndex(a=>a.name===name);
+    i>-1 ? this.attrs[i].value=value : this.attrs.push({name,value});
+    return this;
+  };
+  HtmlElement.prototype.setStyle = function(name, value=""){
+    const i=this.styles.findIndex(s=>s.name===name);
+    i>-1 ? this.styles[i].value=value : this.styles.push({name,value});
+    return this;
+  };
+  HtmlElement.prototype.append = function(child){ this.children.push(child); return this; };
+  HtmlElement.prototype._attrsToString = function(){
+    const styleStr = this.styles.length
+      ? ' style="' + this.styles.map(s=>`${s.name}:${s.value}`).join('; ') + '"'
+      : '';
+    const other = this.attrs
+      .filter(a=>a.name!=='style')
+      .map(a=> a.value==="" ? a.name : `${a.name}="${a.value}"`)
+      .join(' ');
+    return (other ? ' ' + other : '') + styleStr;
+  };
+  HtmlElement.prototype.getHtml = function(){
+    const attrs = this._attrsToString();
+    if (this.isSelfClosing && !this.text && this.children.length===0) {
+      return `<${this.tag}${attrs} />`;
+    }
+    const inner = (this.text||"") + this.children.map(c=>c.getHtml()).join('');
+    return `<${this.tag}${attrs}>${inner}</${this.tag}>`;
+  };
+
+  function makeCard() {
+    const card = new HtmlElement('div')
+      .setStyle('width','300px')
+      .setStyle('margin','10px');
+
+    const h3 = new HtmlElement('h3', false, 'What is Lorem Ipsum?');
+
+    const img = new HtmlElement('img', true)
+      .setAttr('src','https://via.placeholder.com/300x120?text=Lorem+Ipsum')
+      .setAttr('alt','Lorem Ipsum')
+      .setStyle('width','100%');
+
+    const p = new HtmlElement('p')
+      .setStyle('text-align','justify')
+      .append(new HtmlElement('span', false,
+        "Lorem Ipsum is simply dummy text of the printing and typesetting industry. " +
+        "Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, " +
+        "when an unknown printer took a galley of type and scrambled it to make a type specimen book."
+      ));
+
+    const a = new HtmlElement('a', false, 'More...')
+      .setAttr('href', '#')
+      .setAttr('onclick', 'return false;');
+
+    card.append(h3).append(img).append(p).append(a);
+    return card;
+  }
+
+  const wrapper = new HtmlElement('div')
+    .setAttr('id','wrapper')
+    .setStyle('display','flex');
+
+  wrapper.append(makeCard()).append(makeCard());
+
+  document.write(wrapper.getHtml());
+</script>
+</body>
+</html>
